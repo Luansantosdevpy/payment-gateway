@@ -3,13 +3,11 @@
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
-    "prepare": "husky install",
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "ts-node-dev src/server.ts",
     "test": "jest",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
-    "lint-staged": "lint-staged"
+    "lint": "eslint \"src/**/*.{ts,tsx}\""
   },
   "dependencies": {
     "axios": "^0.24.0",
@@ -32,7 +30,6 @@
     "eslint": "^8.0.0",
     "eslint-config-prettier": "^8.0.0",
     "eslint-plugin-prettier": "^4.0.0",
-    "husky": "^7.0.0",
     "install": "^0.13.0",
     "jest": "^27.3.1",
     "lint-staged": "^11.0.0",
