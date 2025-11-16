@@ -4,6 +4,7 @@ import express from 'express';
 import { Server } from 'http';
 import Logger from './utils/logger/logger';
 import configureRoutes from './config/routes';
+import { PaymentProviderFactory } from './providers/PaymentProviderFactory';
 
 export default class App {
   public express: express.Application = express();
@@ -14,6 +15,9 @@ export default class App {
    */
   public initialize = async (): Promise<void> => {
     try {
+      // Inicializa os provedores de pagamento
+      PaymentProviderFactory.initializeDefaultProviders();
+
       await this.middlewares();
       await this.routes();
     } catch (error) {

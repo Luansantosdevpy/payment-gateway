@@ -5,6 +5,9 @@ import routes from '../routes/routes';
 export default async function configureRoutes(
   app: express.Application,
 ): Promise<void> {
-  app.use(await routes());
+  // Monta as rotas com prefixo /api
+  app.use('/api', await routes());
+
+  // Middleware de erro
   app.use(errorMiddleware);
 }
