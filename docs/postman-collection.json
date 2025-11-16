@@ -1,0 +1,519 @@
+{
+  "info": {
+    "name": "Payment Gateway API v2",
+    "description": "API completa para integração com o Payment Gateway - Suporta pagamentos únicos e recorrentes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000/api/v2",
+      "type": "string"
+    },
+    {
+      "key": "customer_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transaction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "subscription_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "👤 Clientes",
+      "item": [
+        {
+          "name": "Criar Cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"João Silva\",\n  \"email\": \"joao.silva@example.com\",\n  \"document\": \"12345678900\",\n  \"phone\": \"+5511999999999\",\n  \"address\": {\n    \"street\": \"Rua Exemplo\",\n    \"number\": \"123\",\n    \"complement\": \"Apto 45\",\n    \"neighborhood\": \"Centro\",\n    \"city\": \"São Paulo\",\n    \"state\": \"SP\",\n    \"zipCode\": \"01234-567\"\n  },\n  \"metadata\": {\n    \"source\": \"website\",\n    \"campaign\": \"black-friday\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": ["{{base_url}}"],
+              "path": ["customers"]
+            },
+            "description": "Cria um novo cliente no sistema. ⚠️ IMPORTANTE: Copie o `id` retornado e cole na variável `customer_id` para usar nos próximos requests."
+          }
+        },
+        {
+          "name": "Buscar Cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers/{{customer_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_id}}"]
+            },
+            "description": "Busca um cliente pelo ID. Configure a variável `customer_id` antes."
+          }
+        },
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": ["{{base_url}}"],
+              "path": ["customers"]
+            },
+            "description": "Lista todos os clientes cadastrados no sistema."
+          }
+        },
+        {
+          "name": "Atualizar Cliente",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+5511988888888\",\n  \"metadata\": {\n    \"vip\": true\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customers/{{customer_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_id}}"]
+            },
+            "description": "Atualiza dados de um cliente existente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "💳 Pagamentos",
+      "item": [
+        {
+          "name": "Criar Pagamento PIX (Venda)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"provider\": \"pix\",\n  \"amount\": 5000,\n  \"currency\": \"BRL\",\n  \"method\": \"pix\",\n  \"description\": \"Pedido #123 - Pizza Margherita + Refrigerante\",\n  \"metadata\": {\n    \"orderId\": \"ORD-123\",\n    \"items\": [\n      {\"name\": \"Pizza Margherita\", \"price\": 45.00, \"quantity\": 1},\n      {\"name\": \"Refrigerante 2L\", \"price\": 8.00, \"quantity\": 1}\n    ],\n    \"deliveryAddress\": \"Rua Exemplo, 123\"\n  },\n  \"expiresAt\": \"2024-12-31T23:59:59Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/one-time",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "one-time"]
+            },
+            "description": "💡 USE PARA: E-commerce, vendas avulsas, cardápios virtuais\n\n⚠️ IMPORTANTE: \n- `amount` sempre em centavos (R$ 50,00 = 5000)\n- Copie o `id` retornado para a variável `transaction_id`\n- Use `qrCode` ou `pixCopyPaste` para exibir ao cliente"
+          }
+        },
+        {
+          "name": "Consultar Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "{{transaction_id}}"]
+            },
+            "description": "Consulta o status atual de um pagamento. Status possíveis: pending, paid, cancelled, expired"
+          }
+        },
+        {
+          "name": "Listar Pagamentos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments",
+              "host": ["{{base_url}}"],
+              "path": ["payments"]
+            },
+            "description": "Lista todos os pagamentos sem filtros."
+          }
+        },
+        {
+          "name": "Listar Pagamentos (Filtrado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments?customerId={{customer_id}}&status=paid&startDate=2024-01-01&endDate=2024-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["payments"],
+              "query": [
+                { "key": "customerId", "value": "{{customer_id}}" },
+                { "key": "status", "value": "paid" },
+                { "key": "startDate", "value": "2024-01-01" },
+                { "key": "endDate", "value": "2024-12-31" }
+              ]
+            },
+            "description": "Filtros disponíveis: customerId, status, type, provider, startDate, endDate"
+          }
+        },
+        {
+          "name": "Reembolsar Pagamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/{{transaction_id}}/refund",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "{{transaction_id}}", "refund"]
+            },
+            "description": "Reembolsa um pagamento. Omita `amount` para reembolso total."
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Planos",
+      "item": [
+        {
+          "name": "Criar Plano Mensal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plano Básico Mensal\",\n  \"description\": \"Acesso completo ao sistema\",\n  \"amount\": 2990,\n  \"currency\": \"BRL\",\n  \"interval\": \"month\",\n  \"intervalCount\": 1,\n  \"trialPeriodDays\": 7,\n  \"metadata\": {\n    \"features\": [\"Feature 1\", \"Feature 2\"],\n    \"maxUsers\": 5,\n    \"storage\": \"10GB\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            },
+            "description": "💡 USE PARA: SaaS, sistemas de mensalidade\n\n⚠️ Copie o `id` retornado para a variável `plan_id`"
+          }
+        },
+        {
+          "name": "Criar Plano Trimestral",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plano Pro Trimestral\",\n  \"description\": \"Acesso premium por 3 meses\",\n  \"amount\": 7990,\n  \"interval\": \"month\",\n  \"intervalCount\": 3,\n  \"trialPeriodDays\": 14\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            },
+            "description": "Plano com cobrança a cada 3 meses (intervalCount: 3)"
+          }
+        },
+        {
+          "name": "Buscar Plano",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/plans/{{plan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["plans", "{{plan_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Listar Planos Ativos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            }
+          }
+        },
+        {
+          "name": "Desativar Plano",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/plans/{{plan_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["plans", "{{plan_id}}"]
+            },
+            "description": "Desativa o plano (não permite novas assinaturas, mas mantém as existentes)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🔄 Assinaturas",
+      "item": [
+        {
+          "name": "Criar Assinatura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"planId\": \"{{plan_id}}\",\n  \"provider\": \"pix\",\n  \"method\": \"pix\",\n  \"metadata\": {\n    \"referralCode\": \"FRIEND123\",\n    \"coupon\": \"FIRST10\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/subscription",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "subscription"]
+            },
+            "description": "Inscreve cliente em plano. Retorna assinatura + primeiro pagamento com QR Code.\n\n⚠️ Copie `subscriptionId` para a variável `subscription_id`"
+          }
+        },
+        {
+          "name": "Buscar Assinatura",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/subscriptions/{{subscription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["subscriptions", "{{subscription_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Listar Assinaturas do Cliente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/customers/{{customer_id}}/subscriptions",
+              "host": ["{{base_url}}"],
+              "path": ["customers", "{{customer_id}}", "subscriptions"]
+            }
+          }
+        },
+        {
+          "name": "Cancelar (Fim do Período)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immediately\": false\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/subscriptions/{{subscription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "subscriptions", "{{subscription_id}}"]
+            },
+            "description": "Cliente mantém acesso até o fim do período pago"
+          }
+        },
+        {
+          "name": "Cancelar (Imediatamente)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"immediately\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/subscriptions/{{subscription_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "subscriptions", "{{subscription_id}}"]
+            },
+            "description": "Cliente perde acesso imediatamente"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 FLUXO: E-commerce Completo",
+      "item": [
+        {
+          "name": "1️⃣ Criar Cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria Santos\",\n  \"email\": \"maria.santos@example.com\",\n  \"document\": \"98765432100\",\n  \"phone\": \"+5511988888888\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": ["{{base_url}}"],
+              "path": ["customers"]
+            },
+            "description": "✅ PASSO 1: Criar cliente\n📝 Copie o `id` retornado e cole em `customer_id`"
+          }
+        },
+        {
+          "name": "2️⃣ Criar Pagamento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"provider\": \"pix\",\n  \"amount\": 15990,\n  \"method\": \"pix\",\n  \"description\": \"Compra #456 - Tênis Nike\",\n  \"metadata\": {\n    \"orderId\": \"ORD-456\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/one-time",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "one-time"]
+            },
+            "description": "✅ PASSO 2: Criar pagamento\n📝 Copie `id` para `transaction_id`\n💳 Use `qrCode` ou `pixCopyPaste` para exibir"
+          }
+        },
+        {
+          "name": "3️⃣ Verificar Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/payments/{{transaction_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "{{transaction_id}}"]
+            },
+            "description": "✅ PASSO 3: Verificar se pagamento foi confirmado\n🔄 Execute várias vezes até status = 'paid'"
+          }
+        }
+      ]
+    },
+    {
+      "name": "🎯 FLUXO: SaaS Completo",
+      "item": [
+        {
+          "name": "1️⃣ Criar Plano",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plano Starter\",\n  \"amount\": 4990,\n  \"interval\": \"month\",\n  \"intervalCount\": 1,\n  \"trialPeriodDays\": 14\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/plans",
+              "host": ["{{base_url}}"],
+              "path": ["plans"]
+            },
+            "description": "✅ PASSO 1: Criar plano (faça isso uma vez)\n📝 Copie `id` para `plan_id`"
+          }
+        },
+        {
+          "name": "2️⃣ Criar Cliente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Empresa XYZ LTDA\",\n  \"email\": \"contato@empresaxyz.com\",\n  \"document\": \"12345678000190\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/customers",
+              "host": ["{{base_url}}"],
+              "path": ["customers"]
+            },
+            "description": "✅ PASSO 2: Criar cliente\n📝 Copie `id` para `customer_id`"
+          }
+        },
+        {
+          "name": "3️⃣ Criar Assinatura",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customer_id}}\",\n  \"planId\": \"{{plan_id}}\",\n  \"provider\": \"pix\",\n  \"method\": \"pix\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/payments/subscription",
+              "host": ["{{base_url}}"],
+              "path": ["payments", "subscription"]
+            },
+            "description": "✅ PASSO 3: Inscrever no plano\n💳 Retorna QR Code do primeiro pagamento"
+          }
+        }
+      ]
+    }
+  ]
+}

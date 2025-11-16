@@ -1,0 +1,518 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2024-11-16T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_payment_gateway",
+      "_type": "workspace",
+      "name": "Payment Gateway API v2",
+      "description": "API completa para integração com o Payment Gateway",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_payment_gateway",
+      "_type": "environment",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:3000/api/v2",
+        "customer_id": "",
+        "transaction_id": "",
+        "plan_id": "",
+        "subscription_id": ""
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "customer_id",
+          "transaction_id",
+          "plan_id",
+          "subscription_id"
+        ]
+      },
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "env_production",
+      "_type": "environment",
+      "name": "Production",
+      "data": {
+        "base_url": "https://seu-dominio.com/api/v2",
+        "customer_id": "",
+        "transaction_id": "",
+        "plan_id": "",
+        "subscription_id": ""
+      },
+      "dataPropertyOrder": {
+        "&": [
+          "base_url",
+          "customer_id",
+          "transaction_id",
+          "plan_id",
+          "subscription_id"
+        ]
+      },
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "fld_customers",
+      "_type": "request_group",
+      "name": "👤 Clientes",
+      "description": "Gerenciamento de clientes",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_create_customer",
+      "_type": "request",
+      "name": "Criar Cliente",
+      "url": "{{ _.base_url }}/customers",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"João Silva\",\n  \"email\": \"joao.silva@example.com\",\n  \"document\": \"12345678900\",\n  \"phone\": \"+5511999999999\",\n  \"address\": {\n    \"street\": \"Rua Exemplo\",\n    \"number\": \"123\",\n    \"complement\": \"Apto 45\",\n    \"neighborhood\": \"Centro\",\n    \"city\": \"São Paulo\",\n    \"state\": \"SP\",\n    \"zipCode\": \"01234-567\"\n  },\n  \"metadata\": {\n    \"source\": \"website\",\n    \"campaign\": \"black-friday\"\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_customers",
+      "description": "Cria um novo cliente no sistema. Armazene o ID retornado para usar em pagamentos."
+    },
+    {
+      "_id": "req_get_customer",
+      "_type": "request",
+      "name": "Buscar Cliente",
+      "url": "{{ _.base_url }}/customers/{{ _.customer_id }}",
+      "method": "GET",
+      "parentId": "fld_customers",
+      "description": "Busca um cliente pelo ID. Configure customer_id no ambiente."
+    },
+    {
+      "_id": "req_list_customers",
+      "_type": "request",
+      "name": "Listar Clientes",
+      "url": "{{ _.base_url }}/customers",
+      "method": "GET",
+      "parentId": "fld_customers",
+      "description": "Lista todos os clientes cadastrados."
+    },
+    {
+      "_id": "req_update_customer",
+      "_type": "request",
+      "name": "Atualizar Cliente",
+      "url": "{{ _.base_url }}/customers/{{ _.customer_id }}",
+      "method": "PUT",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"phone\": \"+5511988888888\",\n  \"metadata\": {\n    \"vip\": true\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_customers",
+      "description": "Atualiza dados de um cliente existente."
+    },
+    {
+      "_id": "fld_payments",
+      "_type": "request_group",
+      "name": "💳 Pagamentos",
+      "description": "Operações de pagamento",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_create_payment_pix",
+      "_type": "request",
+      "name": "Criar Pagamento PIX (Venda Avulsa)",
+      "url": "{{ _.base_url }}/payments/one-time",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": \"{{ _.customer_id }}\",\n  \"provider\": \"pix\",\n  \"amount\": 5000,\n  \"currency\": \"BRL\",\n  \"method\": \"pix\",\n  \"description\": \"Pedido #123 - Pizza Margherita + Refrigerante\",\n  \"metadata\": {\n    \"orderId\": \"ORD-123\",\n    \"items\": [\n      { \"name\": \"Pizza Margherita\", \"price\": 45.00, \"quantity\": 1 },\n      { \"name\": \"Refrigerante 2L\", \"price\": 8.00, \"quantity\": 1 }\n    ],\n    \"deliveryAddress\": \"Rua Exemplo, 123\"\n  },\n  \"callbackUrl\": \"https://seu-app.com/callback\",\n  \"expiresAt\": \"2024-12-31T23:59:59Z\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_payments",
+      "description": "Cria um pagamento PIX único. Use para vendas avulsas, e-commerce, cardápios virtuais. IMPORTANTE: amount em centavos (R$ 50,00 = 5000)"
+    },
+    {
+      "_id": "req_create_payment_boleto",
+      "_type": "request",
+      "name": "Criar Pagamento Boleto",
+      "url": "{{ _.base_url }}/payments/one-time",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": \"{{ _.customer_id }}\",\n  \"provider\": \"pix\",\n  \"amount\": 15000,\n  \"currency\": \"BRL\",\n  \"method\": \"boleto\",\n  \"description\": \"Mensalidade Curso - Dezembro/2024\",\n  \"metadata\": {\n    \"courseId\": \"CURSO-456\",\n    \"studentId\": \"STU-789\"\n  },\n  \"expiresAt\": \"2024-12-31T23:59:59Z\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_payments",
+      "description": "Cria um pagamento via boleto bancário."
+    },
+    {
+      "_id": "req_get_payment",
+      "_type": "request",
+      "name": "Consultar Status de Pagamento",
+      "url": "{{ _.base_url }}/payments/{{ _.transaction_id }}",
+      "method": "GET",
+      "parentId": "fld_payments",
+      "description": "Consulta o status atual de um pagamento. Configure transaction_id no ambiente."
+    },
+    {
+      "_id": "req_list_payments",
+      "_type": "request",
+      "name": "Listar Pagamentos",
+      "url": "{{ _.base_url }}/payments",
+      "method": "GET",
+      "parentId": "fld_payments",
+      "description": "Lista todos os pagamentos. Use query params para filtrar."
+    },
+    {
+      "_id": "req_list_payments_filtered",
+      "_type": "request",
+      "name": "Listar Pagamentos (Com Filtros)",
+      "url": "{{ _.base_url }}/payments?customerId={{ _.customer_id }}&status=paid&startDate=2024-01-01&endDate=2024-12-31",
+      "method": "GET",
+      "parentId": "fld_payments",
+      "description": "Lista pagamentos com filtros. Filtros disponíveis: customerId, status, type, provider, startDate, endDate"
+    },
+    {
+      "_id": "req_refund_payment",
+      "_type": "request",
+      "name": "Reembolsar Pagamento",
+      "url": "{{ _.base_url }}/payments/{{ _.transaction_id }}/refund",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"amount\": 5000\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_payments",
+      "description": "Reembolsa um pagamento. Deixe amount vazio para reembolso total."
+    },
+    {
+      "_id": "fld_plans",
+      "_type": "request_group",
+      "name": "📋 Planos",
+      "description": "Gerenciamento de planos de assinatura",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_create_plan_monthly",
+      "_type": "request",
+      "name": "Criar Plano Mensal",
+      "url": "{{ _.base_url }}/plans",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Plano Básico Mensal\",\n  \"description\": \"Acesso completo ao sistema por 30 dias\",\n  \"amount\": 2990,\n  \"currency\": \"BRL\",\n  \"interval\": \"month\",\n  \"intervalCount\": 1,\n  \"trialPeriodDays\": 7,\n  \"metadata\": {\n    \"features\": [\"Feature 1\", \"Feature 2\", \"Feature 3\"],\n    \"maxUsers\": 5,\n    \"storage\": \"10GB\"\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_plans",
+      "description": "Cria um plano de assinatura mensal. IMPORTANTE: amount em centavos (R$ 29,90 = 2990)"
+    },
+    {
+      "_id": "req_create_plan_quarterly",
+      "_type": "request",
+      "name": "Criar Plano Trimestral",
+      "url": "{{ _.base_url }}/plans",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Plano Pro Trimestral\",\n  \"description\": \"Acesso premium por 3 meses\",\n  \"amount\": 7990,\n  \"currency\": \"BRL\",\n  \"interval\": \"month\",\n  \"intervalCount\": 3,\n  \"trialPeriodDays\": 14,\n  \"metadata\": {\n    \"features\": [\"Todas as features\", \"Suporte prioritário\"],\n    \"maxUsers\": \"unlimited\",\n    \"storage\": \"100GB\"\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_plans",
+      "description": "Cria um plano trimestral (intervalCount: 3)."
+    },
+    {
+      "_id": "req_create_plan_annual",
+      "_type": "request",
+      "name": "Criar Plano Anual",
+      "url": "{{ _.base_url }}/plans",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Plano Enterprise Anual\",\n  \"description\": \"Solução completa por 12 meses\",\n  \"amount\": 29990,\n  \"currency\": \"BRL\",\n  \"interval\": \"year\",\n  \"intervalCount\": 1,\n  \"metadata\": {\n    \"features\": [\"Tudo incluído\", \"Gerente dedicado\", \"API customizada\"],\n    \"maxUsers\": \"unlimited\",\n    \"storage\": \"unlimited\"\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_plans",
+      "description": "Cria um plano anual."
+    },
+    {
+      "_id": "req_get_plan",
+      "_type": "request",
+      "name": "Buscar Plano",
+      "url": "{{ _.base_url }}/plans/{{ _.plan_id }}",
+      "method": "GET",
+      "parentId": "fld_plans",
+      "description": "Busca detalhes de um plano específico."
+    },
+    {
+      "_id": "req_list_plans",
+      "_type": "request",
+      "name": "Listar Planos Ativos",
+      "url": "{{ _.base_url }}/plans",
+      "method": "GET",
+      "parentId": "fld_plans",
+      "description": "Lista todos os planos ativos disponíveis."
+    },
+    {
+      "_id": "req_deactivate_plan",
+      "_type": "request",
+      "name": "Desativar Plano",
+      "url": "{{ _.base_url }}/plans/{{ _.plan_id }}",
+      "method": "DELETE",
+      "parentId": "fld_plans",
+      "description": "Desativa um plano (não permite novas assinaturas, mantém as existentes)."
+    },
+    {
+      "_id": "fld_subscriptions",
+      "_type": "request_group",
+      "name": "🔄 Assinaturas",
+      "description": "Gerenciamento de assinaturas",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_create_subscription",
+      "_type": "request",
+      "name": "Criar Assinatura",
+      "url": "{{ _.base_url }}/payments/subscription",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": \"{{ _.customer_id }}\",\n  \"planId\": \"{{ _.plan_id }}\",\n  \"provider\": \"pix\",\n  \"method\": \"pix\",\n  \"metadata\": {\n    \"referralCode\": \"FRIEND123\",\n    \"coupon\": \"FIRST10\"\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_subscriptions",
+      "description": "Inscreve um cliente em um plano, criando uma assinatura e o primeiro pagamento."
+    },
+    {
+      "_id": "req_get_subscription",
+      "_type": "request",
+      "name": "Buscar Assinatura",
+      "url": "{{ _.base_url }}/subscriptions/{{ _.subscription_id }}",
+      "method": "GET",
+      "parentId": "fld_subscriptions",
+      "description": "Busca detalhes de uma assinatura específica."
+    },
+    {
+      "_id": "req_get_customer_subscriptions",
+      "_type": "request",
+      "name": "Listar Assinaturas do Cliente",
+      "url": "{{ _.base_url }}/customers/{{ _.customer_id }}/subscriptions",
+      "method": "GET",
+      "parentId": "fld_subscriptions",
+      "description": "Lista todas as assinaturas de um cliente específico."
+    },
+    {
+      "_id": "req_cancel_subscription",
+      "_type": "request",
+      "name": "Cancelar Assinatura (Fim do Período)",
+      "url": "{{ _.base_url }}/payments/subscriptions/{{ _.subscription_id }}",
+      "method": "DELETE",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"immediately\": false\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_subscriptions",
+      "description": "Cancela assinatura no fim do período atual (cliente mantém acesso até o fim)."
+    },
+    {
+      "_id": "req_cancel_subscription_now",
+      "_type": "request",
+      "name": "Cancelar Assinatura (Imediatamente)",
+      "url": "{{ _.base_url }}/payments/subscriptions/{{ _.subscription_id }}",
+      "method": "DELETE",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"immediately\": true\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_subscriptions",
+      "description": "Cancela assinatura imediatamente (cliente perde acesso agora)."
+    },
+    {
+      "_id": "fld_webhooks",
+      "_type": "request_group",
+      "name": "🔔 Webhooks",
+      "description": "Simulação de webhooks",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_webhook_pix",
+      "_type": "request",
+      "name": "Webhook PIX (Pagamento Confirmado)",
+      "url": "{{ _.base_url }}/webhooks/pix",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"evento\": \"pix.received\",\n  \"txid\": \"E12345678202411160000000001\",\n  \"valor\": \"50.00\",\n  \"horario\": \"2024-11-16T10:30:00Z\",\n  \"infoPagador\": \"João Silva\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "X-Signature",
+          "value": "assinatura-do-provedor"
+        }
+      ],
+      "parentId": "fld_webhooks",
+      "description": "Simula um webhook de pagamento PIX confirmado. Use o txid (providerId) de um pagamento criado."
+    },
+    {
+      "_id": "fld_workflows",
+      "_type": "request_group",
+      "name": "🎯 Fluxos Completos",
+      "description": "Exemplos de fluxos completos de uso",
+      "parentId": "wrk_payment_gateway"
+    },
+    {
+      "_id": "req_flow_ecommerce_1",
+      "_type": "request",
+      "name": "1️⃣ E-commerce: Criar Cliente",
+      "url": "{{ _.base_url }}/customers",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Maria Santos\",\n  \"email\": \"maria.santos@example.com\",\n  \"document\": \"98765432100\",\n  \"phone\": \"+5511988888888\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_workflows",
+      "description": "FLUXO E-COMMERCE - Passo 1: Criar cliente. Copie o ID retornado para usar no próximo passo."
+    },
+    {
+      "_id": "req_flow_ecommerce_2",
+      "_type": "request",
+      "name": "2️⃣ E-commerce: Criar Pagamento",
+      "url": "{{ _.base_url }}/payments/one-time",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": \"COLE_O_ID_DO_CLIENTE_AQUI\",\n  \"provider\": \"pix\",\n  \"amount\": 15990,\n  \"method\": \"pix\",\n  \"description\": \"Compra #456 - Tênis Nike\",\n  \"metadata\": {\n    \"orderId\": \"ORD-456\",\n    \"products\": [\n      { \"id\": \"PROD-123\", \"name\": \"Tênis Nike Air\", \"price\": 159.90 }\n    ]\n  }\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_workflows",
+      "description": "FLUXO E-COMMERCE - Passo 2: Criar pagamento. Exiba o qrCode ou pixCopyPaste ao cliente."
+    },
+    {
+      "_id": "req_flow_saas_1",
+      "_type": "request",
+      "name": "1️⃣ SaaS: Criar Plano",
+      "url": "{{ _.base_url }}/plans",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Plano Starter\",\n  \"description\": \"Perfeito para começar\",\n  \"amount\": 4990,\n  \"interval\": \"month\",\n  \"intervalCount\": 1,\n  \"trialPeriodDays\": 14\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_workflows",
+      "description": "FLUXO SAAS - Passo 1: Criar plano de assinatura. Faça isso uma vez na configuração inicial."
+    },
+    {
+      "_id": "req_flow_saas_2",
+      "_type": "request",
+      "name": "2️⃣ SaaS: Criar Cliente",
+      "url": "{{ _.base_url }}/customers",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"name\": \"Empresa XYZ LTDA\",\n  \"email\": \"contato@empresaxyz.com\",\n  \"document\": \"12345678000190\",\n  \"phone\": \"+5511977777777\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_workflows",
+      "description": "FLUXO SAAS - Passo 2: Criar cliente quando ele se cadastrar."
+    },
+    {
+      "_id": "req_flow_saas_3",
+      "_type": "request",
+      "name": "3️⃣ SaaS: Criar Assinatura",
+      "url": "{{ _.base_url }}/payments/subscription",
+      "method": "POST",
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"customerId\": \"COLE_O_ID_DO_CLIENTE_AQUI\",\n  \"planId\": \"COLE_O_ID_DO_PLANO_AQUI\",\n  \"provider\": \"pix\",\n  \"method\": \"pix\"\n}"
+      },
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parentId": "fld_workflows",
+      "description": "FLUXO SAAS - Passo 3: Inscrever cliente no plano. Retorna QR Code do primeiro pagamento."
+    }
+  ]
+}
